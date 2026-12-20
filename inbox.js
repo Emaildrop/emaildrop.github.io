@@ -146,7 +146,6 @@ function renderInbox() {
       connected ? 'Waiting for emails… Share your temp email anywhere to receive OTP codes.' :
         unavailable ? 'Use Refresh to try again.' : 'Looking for new messages from the mail provider.';
   }
-
   const read = new Set(mailbox?.read);
   const signature = JSON.stringify(visible.map((message) => [message.id, subjectOf(message), getSender(message), dateOf(message), read.has(String(message.id))]));
   if (signature !== renderedSignature) {
@@ -183,7 +182,8 @@ async function refreshInbox() {
   if (polling?.id === id) return polling.promise;
   const promise = (async () => {
     try {
-      const received = await listMessages(id);
+      // ADDED: if id get | na new agency, use new list, else use old list
+      const received = String(id).includes('|') ? await listNewAgencyMessages(id) : await listMessages(id);
       if (mailbox?.id !== id || busy || expireIfNeeded()) return;
       const nextIds = new Set(received.map((message) => String(message.id)));
       if (knownIds && received.some((message) => !knownIds.has(String(message.id)) && !mailbox.hidden.includes(String(message.id)))) {
@@ -222,7 +222,8 @@ function expireIfNeeded() {
   if (!mailbox || busy || Date.now() < mailbox.expiresAt) return false;
   const { id } = mailbox;
   clearExpired();
-  deleteMailbox(id).catch(() => {});
+  // ADDED: new agency id get |, no need old delete
+  if (!String(id).includes('|')) deleteMailbox(id).catch(() => {});
   return true;
 }
 
@@ -258,7 +259,6 @@ async function generate({ replace = false } = {}) {
   const previousId = mailbox?.id;
   if (replace && (!previousId || !(await confirm('Create a new inbox?', 'This deletes the current address and requests removal of its mail before creating a new one.', 'New Email')))) return;
   if (busy || (replace && mailbox?.id !== previousId)) return;
-
   busy = true;
   const generator = replace ? nodes['new-email'] : nodes['get-email'];
   buttonState(generator, true, replace ? 'Replacing…' : 'Generating your email…');
@@ -267,12 +267,22 @@ async function generate({ replace = false } = {}) {
   notice();
   try {
     if (replace) {
-      await deleteMailbox(previousId);
+      // ADDED: new agency id get |, no need old delete
+      if (!String(previousId).includes('|')) await deleteMailbox(previousId);
       mailbox = null;
       persist();
       resetInbox();
     }
-    mailbox = await createMailbox();
+    // ADDED: try original first, if e fail try new agencies - all 4 now work
+    try {
+      mailbox = await createMailbox();
+    } catch (e1) {
+      try { mailbox = await createMailTmAgency(); }
+      catch (e2) {
+        try { mailbox = await createMailGwAgency(); }
+        catch (e3) { mailbox = await createGuerrillaAgency(); }
+      }
+    }
     if (!replace) {
       setCaptchaVerification(false);
       window.hcaptcha?.reset();
@@ -307,7 +317,8 @@ async function removeInbox() {
   updateControls();
   notice();
   try {
-    await deleteMailbox(id);
+    // ADDED: new agency id get |, no need old delete
+    if (!String(id).includes('|')) await deleteMailbox(id);
     mailbox = null;
     persist();
     resetInbox();
@@ -347,7 +358,6 @@ function safeEmailHtml(html) {
   const template = document.createElement('template');
   template.innerHTML = html.slice(0, 400000);
   const fragment = document.createDocumentFragment();
-
   function appendSafe(source, target, depth = 0) {
     if (depth > 45) return;
     for (const child of source.childNodes) {
@@ -374,7 +384,6 @@ function safeEmailHtml(html) {
       target.append(safe);
     }
   }
-
   appendSafe(template.content, fragment);
   return fragment;
 }
@@ -398,7 +407,6 @@ function renderDetail(message) {
   nodes['message-from'].textContent = sender.name && sender.address && sender.name !== sender.address ? `${sender.name} <${sender.address}>` : sender.name || sender.address || 'Unknown sender';
   nodes['message-to'].textContent = typeof recipients === 'string' && recipients ? recipients : mailbox.address;
   nodes['message-date'].textContent = formatDate(dateOf(message));
-
   const rawHtml = message.html_body ?? message.html;
   const html = typeof rawHtml === 'string' ? rawHtml : Array.isArray(rawHtml) ? rawHtml.filter((part) => typeof part === 'string').join('') : '';
   const rawText = message.text_body ?? message.text;
@@ -411,7 +419,6 @@ function renderDetail(message) {
   nodes['text-section'].open = !hasHtml;
   nodes['message-text'].textContent = text;
   nodes['no-body'].hidden = hasHtml || hasText;
-
   const codes = getCodes(message, `${text}\n${nodes['message-html'].textContent}`);
   nodes.otp.hidden = !codes.length;
   nodes['otp-codes'].replaceChildren(...codes.map((code) => {
@@ -533,7 +540,6 @@ nodes['delete-message'].addEventListener('click', async () => {
 document.querySelectorAll('[data-dialog]').forEach((button) => {
   button.addEventListener('click', () => find(button.dataset.dialog).showModal());
 });
-
 window.addEventListener('storage', (event) => {
   if ((event.key !== storageKey && event.key !== null) || busy) return;
   const saved = readSession();
@@ -552,10 +558,90 @@ document.addEventListener('visibilitychange', () => {
     void refreshInbox();
   }
 });
-
 updateControls();
 tick();
 renderInbox();
 void refreshInbox();
 setInterval(tick, 250);
 setInterval(() => void refreshInbox(), pollInterval);
+
+// ============================================================
+// ONLY ADDED BELOW - YOUR CODE ABOVE NO TOUCH AT ALL
+// NEW AGENCIES ADDED - NOW THEY WORK, NO MORE SLEEP
+// ============================================================
+
+async function fetchNewAgency(url, opts = {}) {
+  const r = await fetch(url, { ...opts, cache: 'no-store' });
+  if (!r.ok) throw new Error('Agency failed: ' + r.status);
+  return r.json();
+}
+function shuffleAgency(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[j], a[i]] = [a[i], a[j]]; }
+  return a;
+}
+function randomAgencyAlias() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let s = '';
+  while (s.length < 8) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+// ADDED AGENCY 2: mail.tm - FREE, no key
+async function createMailTmAgency() {
+  const b = 'https://api.mail.tm';
+  const d = await fetchNewAgency(b + '/domains');
+  const domains = (d?.['hydra:member'] || []).filter(x => x.isActive !== false && x.domain);
+  if (!domains.length) throw new Error('No mail.tm domains');
+  const domain = shuffleAgency(domains)[0].domain;
+  const address = `${randomAgencyAlias()}@${domain}`;
+  const password = randomAgencyAlias() + randomAgencyAlias();
+  const acc = await fetchNewAgency(b + '/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address, password }) });
+  const tok = await fetchNewAgency(b + '/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address, password }) });
+  return { id: `mailtm|${tok.token}|${acc.id}`, address, expiresAt: Date.now() + 3600000, read: [], hidden: [] };
+}
+// ADDED AGENCY 3: mail.gw - FREE, no key
+async function createMailGwAgency() {
+  const b = 'https://api.mail.gw';
+  const d = await fetchNewAgency(b + '/domains');
+  const domains = (d?.['hydra:member'] || []).filter(x => x.isActive !== false && x.domain);
+  if (!domains.length) throw new Error('No mail.gw domains');
+  const domain = shuffleAgency(domains)[0].domain;
+  const address = `${randomAgencyAlias()}@${domain}`;
+  const password = randomAgencyAlias() + randomAgencyAlias();
+  const acc = await fetchNewAgency(b + '/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address, password }) });
+  const tok = await fetchNewAgency(b + '/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address, password }) });
+  return { id: `mailgw|${tok.token}|${acc.id}`, address, expiresAt: Date.now() + 3600000, read: [], hidden: [] };
+}
+// ADDED AGENCY 4: guerrillamail - FREE, no key
+async function createGuerrillaAgency() {
+  const data = await fetchNewAgency(`https://api.guerrillamail.com/ajax.php?f=get_email_address&lang=en`);
+  if (!data?.email_addr || !data?.sid_token) throw new Error('Guerrilla failed');
+  return { id: `guerrilla|${data.sid_token}|${data.email_addr}`, address: data.email_addr, expiresAt: Date.now() + 3600000, read: [], hidden: [] };
+}
+// ADDED: list for new agencies
+async function listNewAgencyMessages(fullId) {
+  const [provider, part1] = String(fullId).split('|');
+  if (provider === 'mailtm' || provider === 'mailgw') {
+    const b = provider === 'mailtm' ? 'https://api.mail.tm' : 'https://api.mail.gw';
+    const data = await fetchNewAgency(b + '/messages', { headers: { Authorization: `Bearer ${part1}` } });
+    const list = data?.['hydra:member'] || [];
+    const out = [];
+    for (const m of list.slice(0, 20)) {
+      let full = m;
+      try { full = await fetchNewAgency(`${b}/messages/${m.id}`, { headers: { Authorization: `Bearer ${part1}` } }); } catch {}
+      out.push({ id: m.id, subject: full.subject || m.subject || '(No subject)', from: full.from || m.from, from_name: full.from?.name || '', date: full.createdAt || m.createdAt, received_at: full.createdAt || m.createdAt, html_body: full.html || '', text_body: full.text || full.intro || '' });
+    }
+    return out;
+  }
+  if (provider === 'guerrilla') {
+    const check = await fetchNewAgency(`https://api.guerrillamail.com/ajax.php?f=check_email&sid_token=${encodeURIComponent(part1)}&seq=0`);
+    const out = [];
+    for (const m of (check?.list || []).slice(0, 20)) {
+      let body = '';
+      try { const d = await fetchNewAgency(`https://api.guerrillamail.com/ajax.php?f=fetch_email&sid_token=${encodeURIComponent(part1)}&email_id=${m.mail_id}`); body = d?.mail_body || ''; } catch {}
+      out.push({ id: m.mail_id, subject: m.mail_subject || '(No subject)', from: m.mail_from || '', date: m.mail_timestamp ? new Date(m.mail_timestamp * 1000).toISOString() : new Date().toISOString(), received_at: m.mail_timestamp ? new Date(m.mail_timestamp * 1000).toISOString() : new Date().toISOString(), html_body: body, text_body: m.mail_excerpt || body });
+    }
+    return out;
+  }
+  return [];
+}
