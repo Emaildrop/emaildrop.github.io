@@ -18,6 +18,40 @@
 
   <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
   <script type="module" src="inbox.js"></script>
+  <!-- ADDED ONLY: CSS for Adsterra Top + Down Banner - no touch to your style.css -->
+  <style>
+    .ad-banner-top, .bottom-banner {
+      margin: 20px auto 10px auto;
+      text-align: center;
+      max-width: 300px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .ad-label {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #888;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .ad-banner-top iframe, .ad-banner-top ins, .ad-banner-top div,
+    .bottom-banner iframe, .bottom-banner ins, .bottom-banner div {
+      max-width: 100% !important;
+      margin: 0 auto;
+    }
+    /* DOWN BANNER - below inbox, center */
+    .bottom-banner {
+      margin: 24px auto 10px auto;
+    }
+    /* For phone - reduce am small, no cover buttons, no overflow */
+    @media (max-width: 480px) {
+      .ad-banner-top, .bottom-banner {
+        transform: scale(0.95);
+        transform-origin: top center;
+        margin: 16px auto 8px auto;
+      }
+    }
+  </style>
 </head>
 <body id="home">
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -77,11 +111,25 @@
         ce error" id="captcha-notice" role="status" hidden></p>
         </div>
         <div class="step step-create">
-          <div class="step-heading"><span class="step-icon"><svg class="icon" aria-hidden="truae"><use href="#i-mail"/></svg></span><div><p class="eyebrow">STEP 02</p><h2>Get your temp email</h2></div></div>
+          <div class="step-heading"><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span><div><p class="eyebrow">STEP 02</p><h2>Get your temp email</h2></div></div>
           <button class="button button-dark generate" id="get-email" type="button" aria-disabled="true" aria-describedby="verify-note captcha-notice"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg><span>Get Email</span><svg class="icon button-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <p class="step-note">Your disposable address appears here once it’s ready.</p>
         </div>
       </section>
+      <!-- ADDED ONLY: TOP BANNER - below Get Email, above Inbox -->
+      <div class="ad-banner-top">
+        <div class="ad-label">ADVERTISEMENT</div>
+        <script>
+          atOptions = {
+            'key' : 'f353a193d9d973b1710042ca1b608ee2',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bauval.org/22/f353a193d9d973b1710042ca1b608ee2"></script>
+      </div>
       <section class="address-panel" id="address-panel" aria-labelledby="address-heading" hidden>
         <div class="address-heading"><div class="step-heading"><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span><div><p class="eyebrow">ADDRESS READY</p><h2 id="address-heading" tabindex="-1">Your temporary email</h2></div></div><span class="timer"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Expires in <strong id="countdown">60:00</strong></span></div>
         <div class="address-box"><strong id="mail-address"></strong><button class="button button-dark" id="copy-address" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
@@ -111,6 +159,20 @@
           <div class="message-actions"><button class="button button-light" id="mark-read" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Mark as Read</span></button><button class="button button-light danger" id="delete-message" type="button"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete Message</span></button></div>
         </article>
       </section>
+      <!-- ADDED ONLY: DOWN BANNER - below inbox, before footer, center, reduce for phone -->
+      <div class="bottom-banner">
+        <div class="ad-label">ADVERTISEMENT</div>
+        <script>
+          atOptions = {
+            'key' : 'f353a193d9d973b1710042ca1b608ee2',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bauval.org/22/f353a193d9d973b1710042ca1b608ee2"></script>
+      </div>
       <div class="workspace-footer"><span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Inbox access stays in this browser.</span><a href="https://temp-mail.agency/temp-mail-api" target="_blank" rel="noopener noreferrer">Mail service by Temp Mail Agency <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
     </div>
     <section class="section how" id="how-it-works" aria-labelledby="how-title">
@@ -168,5 +230,7 @@
     <h2 id="confirm-title"></h2><p id="confirm-copy"></p><form method="dialog" class="dialog-actions"><button class="button button-light" value="cancel" autofocus>Cancel</button><button class="button button-dark" id="confirm-action" value="confirm"></button></form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span></span></div>
+  <!-- ADDED ONLY: Social Bar - Adsterra, show for corner automatically -->
+  <script data-cfasync="false" src="https://bauval.org/14/a63197d83175a0cee5a25d7b48f0b366"></script>
 </body>
 </html>
