@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7faf4">
+  <title>Emaildrop - Free Temporary Email</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Create a free, one-hour disposable email address and receive messages and verification codes without signing up.">
+  <meta property="og:site_name" content="Emaildrop">
+  <meta property="og:title" content="Emaildrop — Free Temporary Email">
+  <meta property="og:description" content="A free, one-hour inbox for verification codes, sign-ups, and less spam in your real inbox.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+
+  <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+  <script type="module" src="inbox.js"></script>
+</head>
+<body id="home">
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-3 7-9V5l-7-3-7 3v8c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4.5 5h15l2 8v5a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-5z"/><path d="M3 13h5l2 3h4l2-3h5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 .3 7M20 3v5h-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 10v7m4-7v7M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9m-4 0v4m3-4v2"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3"/><path d="M4 20v-2a4 4 0 0 1 4-4h4m3 3 2 2 4-4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9m6 0v6H5V7h6"/></symbol>
+  </svg>
+  <a class="skip-link" href="#workspace">Skip to mailbox</a>
+  <header class="site-header">
+    <div class="shell nav-inner">
+      <a class="wordmark" href="#home"><img src="img/mark.svg" alt="" width="39" height="39"><span>Email<span>Drop</span></span></a>
+      <nav aria-label="Main navigation"><a href="#home" aria-current="page">Home</a><a href="#how-it-works">How It Works</a><a href="#faq">FAQ</a></nav>
+      <button class="button button-dark nav-action" id="nav-get" type="button">Get Email <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <div class="hero-badge"><span class="status-dot"></span> FREE DISPOSABLE EMAIL</div>
+          <h1 id="hero-title">Free &amp; fast <span>Email drop</span><br>in 2 easy steps<span>.</span></h1>
+          <p>A temporary &amp; disposable email address that actually works. No sign up, 100% free, and ready to receive OTP codes.</p>
+          <div class="hero-notes"><span><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> No account needed</span><span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> 60-minute inbox</span><span><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> Receive-only</span></div>
+        </div>
+        <img class="hero-art" src="img/hero-envelope.svg" alt="" width="480" height="300" fetchpriority="high">
+      </div>
+    </section>
+    <div class="shell workspace" id="workspace">
+      <noscript><p class="notice error">Enable JavaScript to create a temporary inbox and receive mail.</p></noscript>
+      <section class="setup" id="setup" aria-label="Set up your temporary mailbox">
+        <div class="step step-verify">
+          <div class="step-heading"><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><div><p class="eyebrow">STEP 01</p><h2 id="verify-heading" tabindex="-1">Verify you are human</h2></div></div>
+          <div class="captcha-card">
+            <div class="h-captcha" id="captcha" data-sitekey="42fe2d36-e9a4-48f0-9488-2996f16a13d0" data-callback="onHCaptchaSuccess" data-expired-callback="onHCaptchaExpired" data-error-callback="onHCaptchaError"></div>
+          </div>
+          <div class="step-note" role="status">
+            <span id="verify-note">Complete hCaptcha to create an inbox.</span>
+            <span class="verification-status" id="verified" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Verified - You are human</span>
+          </div>
+          <p class="noti
+        ce error" id="captcha-notice" role="status" hidden></p>
+        </div>
+        <div class="step step-create">
+          <div class="step-heading"><span class="step-icon"><svg class="icon" aria-hidden="truae"><use href="#i-mail"/></svg></span><div><p class="eyebrow">STEP 02</p><h2>Get your temp email</h2></div></div>
+          <button class="button button-dark generate" id="get-email" type="button" aria-disabled="true" aria-describedby="verify-note captcha-notice"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg><span>Get Email</span><svg class="icon button-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <p class="step-note">Your disposable address appears here once it’s ready.</p>
+        </div>
+      </section>
+      <section class="address-panel" id="address-panel" aria-labelledby="address-heading" hidden>
+        <div class="address-heading"><div class="step-heading"><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span><div><p class="eyebrow">ADDRESS READY</p><h2 id="address-heading" tabindex="-1">Your temporary email</h2></div></div><span class="timer"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Expires in <strong id="countdown">60:00</strong></span></div>
+        <div class="address-box"><strong id="mail-address"></strong><button class="button button-dark" id="copy-address" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+        <div class="address-actions"><p>Share this address to start receiving email.</p><button class="button button-light" id="new-email" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span></span></button><button class="button button-light danger" id="delete-email" type="button"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete</span></button></div>
+      </section>
+      <p class="notice" id="mail-notice" role="status" hidden></p>
+      <section class="inbox" aria-labelledby="inbox-heading" id="inbox">
+        <header class="inbox-header">
+          <div class="inbox-title"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg><h2 id="inbox-heading" tabindex="-1">Your Inbox</h2><span class="count" id="message-count">0</span></div>
+          <div class="inbox-tools"><span class="live-label" id="poll-state"><span class="status-dot"></span><span>Auto-refresh off</span></span><button class="button button-light refresh" id="refresh" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Refresh</span></button></div>
+        </header>
+        <p class="notice inbox-error error" id="inbox-error" role="status" hidden></p>
+        <div class="empty" id="empty-state">
+          <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span></span></span>
+          <h3 id="empty-title">Your inbox is empty</h3>
+          <p id="empty-copy">Get a temporary email address above to start receiving mail.</p>
+        </div>
+        <ul class="message-list" id="messages" aria-label="Received messages" hidden></ul>
+        <article class="message-detail" id="message-detail" hidden>
+          <button class="button button-light" id="back-to-inbox" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Back to inbox</button>
+          <h3 id="message-subject" tabindex="-1"></h3>
+          <dl class="message-meta"><dt>From</dt><dd id="message-from"></dd><dt>To</dt><dd id="message-to"></dd><dt>Date</dt><dd id="message-date"></dd></dl>
+          <div class="otp" id="otp" hidden><p class="eyebrow">VERIFICATION CODE</p><div id="otp-codes" class="otp-codes"></div></div>
+          <section id="html-section" class="body-section" aria-labelledby="html-heading" hidden><h4 id="html-heading">Email body</h4><div class="email-body" id="message-html"></div></section>
+          <details id="text-section" class="text-section" hidden><summary>Plain text body</summary><pre id="message-text"></pre></details>
+          <p id="no-body" class="section-copy" hidden>This message has no readable body.</p>
+          <div class="message-actions"><button class="button button-light" id="mark-read" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Mark as Read</span></button><button class="button button-light danger" id="delete-message" type="button"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete Message</span></button></div>
+        </article>
+      </section>
+      <div class="workspace-footer"><span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Inbox access stays in this browser.</span><a href="https://temp-mail.agency/temp-mail-api" target="_blank" rel="noopener noreferrer">Mail service by Temp Mail Agency <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+    </div>
+    <section class="section how" id="how-it-works" aria-labelledby="how-title">
+      <div class="shell">
+        <div class="section-intro"><p class="eyebrow">THE QUICK START</p><h2 id="how-title">How it works<span>.</span></h2><p class="section-copy">A fresh inbox in seconds. Here’s what to do with it.</p></div>
+        <div class="how-grid">
+          <article class="info-card"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="card-number">01</span><h3>Verify you are human</h3><p>Complete hCaptcha to unlock the inbox generator.</p></article>
+          <article class="info-card"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="card-number">02</span><h3>Get your temp email</h3><p>Generate a real address and copy it wherever you need it.</p></article>
+          <article class="info-card"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg></span><span class="card-number">03</span><h3>Receive emails instantly</h3><p>Keep this page open. Your inbox checks for new mail every 10 seconds.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section why" aria-labelledby="why-title">
+      <div class="shell why-layout">
+        <div class="section-intro"><p class="eyebrow">LESS SHARING, LESS SPAM</p><h2 id="why-title">Why use<br>Email Drop<span>?</span></h2><p class="section-copy">Keep one-time messages out of the inbox you use every day.</p></div>
+        <div class="why-grid">
+          <article class="feature"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><h3>Protect your privacy</h3><p>Share a temporary address instead of your personal one.</p></article>
+          <article class="feature"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><h3>Avoid spam</h3><p>Keep follow-up emails out of your main inbox.</p></article>
+          <article class="feature"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg><h3>Receive OTP codes</h3><p>Copy supported verification codes straight from the message.</p></article>
+          <article class="feature"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><h3>No sign up needed</h3><p>No profile to fill out. Create an inbox when you need one.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="use-section" aria-labelledby="use-title"><div class="shell use-inner"><div><p class="eyebrow">USE IT FOR</p><h2 id="use-title">One-time sign-ups</h2><p class="section-copy">Some services block disposable domains. Use your permanent address for anything you might need to recover.</p></div><ul class="use-tags" aria-label="Examples"><li>Facebook</li><li>Instagram</li><li>TikTok</li><li>WhatsApp</li><li>Gmail sign-up</li><li>Free trials</li></ul></div></section>
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="shell faq-layout">
+        <div class="section-intro"><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Frequently asked questions<span>.</span></h2><p class="section-copy">The essentials before you use a disposable address.</p></div>
+        <div class="faq-items">
+          <details><summary>Is it free?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Yes. You can create a receive-only inbox without payment or signing up. The mail provider applies fair-use limits.</p></details>
+          <details><summary>How long does my email last?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Your address is issued for one hour. You can delete it sooner. The countdown uses the provider’s expiration time, so refreshing the page doesn’t restart it.</p></details>
+          <details><summary>Can I send email?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>No. These addresses receive mail only. They cannot send or reply to messages.</p></details>
+          <details><summary>Is it safe?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Emaildrop blocks remote images and scripts in displayed mail. Mail is still handled by a third-party provider, and inbound links can be unsafe. Don’t use a temporary inbox for sensitive files, banking, or long-term account recovery.</p></details>
+          <details><summary>Why do I need to confirm I’m human?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Completing hCaptcha unlocks the Get Email button. It isn’t proof of identity, and you don’t need to create an account.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div><a class="wordmark" href="#home"><img src="img/mark.svg" alt="" width="36" height="36"><span>Email<span>drop</span></span></a><p>Private by habit. Temporary by design.</p></div>
+      <nav aria-label="Footer navigation"><a href="#how-it-works">About</a><button type="button" data-dialog="privacy-dialog">Privacy Policy</button><button type="button" data-dialog="terms-dialog">Terms</button><a href="https://temp-mail.agency/contact" target="_blank" rel="noopener noreferrer">Contact</a></nav>
+      <small>© 2026 Emaildrop</small>
+    </div>
+  </footer>
+  <dialog id="privacy-dialog" class="dialog" aria-labelledby="privacy-title">
+    <form method="dialog"><button class="button button-light close-dialog" aria-label="Close privacy policy"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form>
+    <h2 id="privacy-title">Privacy Policy</h2><p>Emaildrop stores your active address, the key needed to access its inbox, and read or hidden message IDs in this browser. Messages and their delivery are handled by Temp Mail Agency. Your browser contacts that provider directly; Emaildrop
+      doesn’t operate its own mail server.</p><p>Deleting your inbox clears this browser’s mailbox session after the provider accepts the request. Clearing site data removes local access but does not send a deletion request. This site also loads its typeface from Google Fonts and uses hCaptcha for human verification. See the <a href="https://www.hcaptcha.com/privacy" target="_blank" rel="noopener noreferrer">hCaptcha privacy policy</a>.</p><a href="https://temp-mail.agency/privacy-policy" target="_blank" rel="noopener noreferrer">Read the mail provider’s privacy policy</a>
+  </dialog>
+  <dialog id="terms-dialog" class="dialog" aria-labelledby="terms-title">
+    <form method="dialog"><button class="button button-light close-dialog" aria-label="Close terms"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form>
+    <h2 id="terms-title">Terms of Use</h2><p>Use Emaildrop for lawful, receive-only email. Do not use it for abuse, impersonation, spam, or to circumvent another service’s rules. Delivery, domain availability, and acceptance by other websites aren’t guaranteed.</p><p>Temporary addresses are not suitable for important accounts or long-term recovery. Please follow the <a href="https://temp-mail.agency/terms-of-service" target="_blank" rel="noopener noreferrer">mail provider’s terms</a>.</p>
+  </dialog>
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+    <h2 id="confirm-title"></h2><p id="confirm-copy"></p><form method="dialog" class="dialog-actions"><button class="button button-light" value="cancel" autofocus>Cancel</button><button class="button button-dark" id="confirm-action" value="confirm"></button></form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span></span></div>
+</body>
+</html>
